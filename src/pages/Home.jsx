@@ -12,7 +12,8 @@ import BrowseTiles from "../components/BrowseTiles.jsx";
 import Reviews from "../components/Reviews.jsx";
 import CountUp from "../components/CountUp.jsx";
 import { useCars } from "../lib/useCars.js";
-import { isSold } from "../lib/utils.js";
+import { isSold, isDeal, savings } from "../lib/utils.js";
+import { isThanksgivingSeason } from "../lib/season.js";
 import { useLang } from "../lib/i18n.jsx";
 import { useReveal } from "../lib/useReveal.js";
 
@@ -30,6 +31,18 @@ export default function Home() {
     () => [...available].sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 8),
     [available],
   );
+
+  // Thanksgiving Picks: the two newest arrivals up front, then the biggest
+  // price drops, capped at eight cards.
+  const tgPicks = useMemo(() => {
+    if (!isThanksgivingSeason()) return [];
+    const newest = [...available].sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 2);
+    const deals = available
+      .filter(isDeal)
+      .sort((a, b) => savings(b) - savings(a));
+    const seen = new Set();
+    return [...newest, ...deals].filter((c) => !seen.has(c.id) && seen.add(c.id)).slice(0, 8);
+  }, [available]);
 
   const newArrivals = useMemo(
     () =>
@@ -51,6 +64,38 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {tgPicks.length >= 3 && (
+        <section className="tg-picks reveal" aria-labelledby="tg-picks-title">
+          <div className="tg-picks__leaves" aria-hidden="true">
+            {Array.from({ length: 6 }, (_, i) => <span key={i} />)}
+          </div>
+          <div className="container">
+            <div className="tg-picks__head">
+              <div>
+                <span className="tg-picks__eyebrow">
+                  <span aria-hidden="true">🍂</span> {t("tg.picks.eyebrow")}
+                </span>
+                <h2 className="tg-picks__title" id="tg-picks-title">{t("tg.picks.title")}</h2>
+                <p className="tg-picks__sub">{t("tg.picks.sub")}</p>
+              </div>
+              <Link className="btn btn-primary tg-picks__cta" to="/inventory?status=deals">
+                {t("tg.picks.all")} →
+              </Link>
+            </div>
+            <ul className="tg-picks__perks">
+              <li><span aria-hidden="true">🦃</span>{t("tg.perk1")}</li>
+              <li><span aria-hidden="true">🥧</span>{t("tg.perk2")}</li>
+              <li><span aria-hidden="true">🌽</span>{t("tg.perk3")}</li>
+            </ul>
+            <div className="cards-row tg-picks__row">
+              {tgPicks.map((car) => (
+                <CarCardClassic key={car.id} car={car} variant="home" />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <Reviews />
 

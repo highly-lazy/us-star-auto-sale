@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
 import HeroRatings from "./HeroRatings.jsx";
+import TgCountdown from "./TgCountdown.jsx";
 import { useLang } from "../lib/i18n.jsx";
+import { isThanksgivingSeason } from "../lib/season.js";
 
-// Seasonal skin for the hero. Set to false after Thanksgiving weekend to
-// restore the regular copy, colours and CTA.
-const THANKSGIVING = true;
+// Seasonal skin for the hero: on for November through the Sunday after
+// Thanksgiving, then the regular copy, colours and CTA come back on their own.
+const THANKSGIVING = isThanksgivingSeason();
 
 export default function Hero({ count }) {
   const { t } = useLang();
@@ -31,7 +33,7 @@ export default function Hero({ count }) {
       <div className="hero__grain" aria-hidden="true" />
       {THANKSGIVING && (
         <div className="hero__leaves" aria-hidden="true">
-          {Array.from({ length: 7 }, (_, i) => <span key={i} />)}
+          {Array.from({ length: 10 }, (_, i) => <span key={i} />)}
         </div>
       )}
 
@@ -46,6 +48,8 @@ export default function Hero({ count }) {
             ? <>{t("hero.tg.titleA")} <em>{t("hero.tg.titleB")}</em></>
             : <>{t("hero.titleA")} <em>{t("hero.titleB")}</em></>}
         </h1>
+
+        {THANKSGIVING && <TgCountdown />}
 
         <p className="hero-subtext">
           {THANKSGIVING
