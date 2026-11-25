@@ -32,11 +32,11 @@ export default function Home() {
     [available],
   );
 
-  // Thanksgiving Picks: the two newest arrivals up front, then the biggest
+  // Thanksgiving Picks: the four newest arrivals up front, then the biggest
   // price drops, capped at eight cards.
   const tgPicks = useMemo(() => {
     if (!isThanksgivingSeason()) return [];
-    const newest = [...available].sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 2);
+    const newest = [...available].sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 4);
     const deals = available
       .filter(isDeal)
       .sort((a, b) => savings(b) - savings(a));

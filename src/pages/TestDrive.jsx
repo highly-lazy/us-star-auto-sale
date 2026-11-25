@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout.jsx";
+import LocationFields from "../components/LocationFields.jsx";
 import { submitFormToTelegram } from "../lib/telegram.js";
 
 export default function TestDrive() {
@@ -11,10 +12,15 @@ export default function TestDrive() {
   const onSubmit = async (e) => {
     e.preventDefault();
     setSending(true);
-    await submitFormToTelegram(e.target, "testDriveForm");
-    e.target.reset();
-    setCar("");
+    const form = e.target;
+    const ok = await submitFormToTelegram(form, "testDriveForm");
     setSending(false);
+    if (!ok) {
+      alert("Sorry, something went wrong. Please call us at 865-924-7326.");
+      return;
+    }
+    form.reset();
+    setCar("");
     alert("Message sent. We will get back to you!");
   };
 
@@ -40,6 +46,7 @@ export default function TestDrive() {
               <input type="tel" name="phone" placeholder="Phone Number" required />
               <input type="email" name="email" placeholder="Email Address" />
               <input type="text" name="car" placeholder="Car (optional)" value={car} onChange={(e) => setCar(e.target.value)} />
+              <LocationFields />
               <input type="date" name="preferredDate" required />
               <input type="time" name="preferredTime" required />
             </div>

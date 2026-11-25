@@ -1,26 +1,41 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout.jsx";
 import { useCars } from "../lib/useCars.js";
-import { carName } from "../lib/utils.js";
+import { carName, normalize } from "../lib/utils.js";
+import LocationFields from "../components/LocationFields.jsx";
 import { submitFormToTelegram } from "../lib/telegram.js";
 import "../css/tradein.css";
 
 export default function TradeIn() {
   const { cars } = useCars();
+  const [params] = useSearchParams();
   const [selected, setSelected] = useState("");
   const [sending, setSending] = useState(false);
 
   const selectedCar = cars.find((c) => String(c.id) === String(selected));
 
+  // Preselect a vehicle when arriving from a car page (?car=Year Make Model)
+  useEffect(() => {
+    const wanted = normalize(params.get("car"));
+    if (!wanted || !cars.length) return;
+    const match = cars.find((c) => normalize(carName(c)) === wanted);
+    if (match) setSelected(String(match.id));
+  }, [params, cars]);
+
   const onSubmit = async (e) => {
     e.preventDefault();
     setSending(true);
     const extras = selectedCar ? { "Selected Car": carName(selectedCar) } : {};
-    await submitFormToTelegram(e.target, "tradeForm", extras);
-    e.target.reset();
-    setSelected("");
+    const form = e.target;
+    const ok = await submitFormToTelegram(form, "tradeForm", extras);
     setSending(false);
+    if (!ok) {
+      alert("Sorry, something went wrong. Please call us at 865-924-7326.");
+      return;
+    }
+    form.reset();
+    setSelected("");
     alert("Message sent. We will get back to you!");
   };
 
@@ -52,6 +67,7 @@ export default function TradeIn() {
               <input type="text" name="name" placeholder="Full Name" required />
               <input type="email" name="email" placeholder="Email Address" required />
               <input type="tel" name="phone" placeholder="Phone Number" required />
+              <LocationFields />
             </div>
 
             <label htmlFor="tradeCarSelect">Select Vehicle You Want</label>

@@ -1,19 +1,28 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout.jsx";
 import { submitFormToTelegram } from "../lib/telegram.js";
+import { STATES } from "../lib/states.js";
 import "../css/contact-page.css";
 
 export default function Contact() {
+  // "Make an Offer" links arrive as ?offer=Year Make Model
+  const [params] = useSearchParams();
+  const offer = params.get("offer") || "";
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
 
   const onSubmit = async (e) => {
     e.preventDefault();
     setSending(true);
-    await submitFormToTelegram(e.target, "contactForm");
-    e.target.reset();
+    const form = e.target;
+    const ok = await submitFormToTelegram(form, "contactForm", offer ? { Vehicle: offer } : {});
     setSending(false);
+    if (!ok) {
+      alert("Sorry, something went wrong. Please call us at 865-924-7326.");
+      return;
+    }
+    form.reset();
     setSent(true);
   };
 
@@ -56,7 +65,7 @@ export default function Contact() {
               </div>
 
               {!sent && (
-                <form id="contactForm" className="contact-form" noValidate onSubmit={onSubmit}>
+                <form id="contactForm" className="contact-form" onSubmit={onSubmit}>
                   <div className="field-row">
                     <div className="field">
                       <input type="text" name="first" id="f-first" placeholder=" " autoComplete="given-name" required />
@@ -77,8 +86,20 @@ export default function Contact() {
                       <label className="float" htmlFor="f-email">Email Address *</label>
                     </div>
                   </div>
+                  <div className="field-row">
+                    <div className="field">
+                      <input type="text" name="city" id="f-city" placeholder=" " autoComplete="address-level2" maxLength={60} required />
+                      <label className="float" htmlFor="f-city">City *</label>
+                    </div>
+                    <div className="field">
+                      <select name="state" id="f-state" aria-label="State" autoComplete="address-level1" required defaultValue="">
+                        <option value="">State *</option>
+                        {STATES.map((s) => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                    </div>
+                  </div>
                   <div className="field" style={{ marginBottom: 0 }}>
-                    <textarea name="message" id="f-message" placeholder=" " rows="4" required></textarea>
+                    <textarea name="message" id="f-message" placeholder=" " rows="4" defaultValue={offer ? `I'd like to make an offer on the ${offer}. My offer: $` : ""} required></textarea>
                     <label className="float" htmlFor="f-message">Your Message *</label>
                   </div>
 

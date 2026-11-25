@@ -4,8 +4,8 @@ import Layout from "../components/Layout.jsx";
 import { useCars } from "../lib/useCars.js";
 import { carName, toNum, normalize } from "../lib/utils.js";
 import { submitFormToTelegram } from "../lib/telegram.js";
+import { STATES } from "../lib/states.js";
 
-const STATES = ["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"];
 const DOB_YEARS = Array.from({ length: 2008 - 1940 + 1 }, (_, i) => 2008 - i);
 const DOB_DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0"));
 const RES_YEARS = Array.from({ length: 31 }, (_, i) => `${i} Years`);
@@ -38,10 +38,15 @@ export default function Financing() {
     e.preventDefault();
     setSending(true);
     const extras = car ? { "Selected Car": carName(car) } : {};
-    await submitFormToTelegram(e.target, "financingForm", extras);
-    e.target.reset();
-    setSelected("");
+    const form = e.target;
+    const ok = await submitFormToTelegram(form, "financingForm", extras);
     setSending(false);
+    if (!ok) {
+      alert("Sorry, something went wrong. Please call us at 865-924-7326.");
+      return;
+    }
+    form.reset();
+    setSelected("");
     alert("Message sent. We will get back to you!");
   };
 

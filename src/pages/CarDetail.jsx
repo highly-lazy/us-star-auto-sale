@@ -7,8 +7,11 @@ import {
   bodyStyle, milesShort, monthlyEstimate, groupFeatures,
 } from "../lib/utils.js";
 import CarCard from "../components/CarCard.jsx";
+import VehicleInquiry from "../components/VehicleInquiry.jsx";
 import PaymentCalc from "../components/PaymentCalc.jsx";
 import { useFavorite } from "../lib/favorites.js";
+import { useLang } from "../lib/i18n.jsx";
+import { vehicleSchema } from "../lib/seo.js";
 
 // tiny inline icons for the spec grid
 const I = {
@@ -25,6 +28,7 @@ const SpecIcon = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true">{d}</svg
 
 export default function CarDetail() {
   const { id } = useParams();
+  const { t } = useLang();
   const { cars, loading } = useCars();
   const car = useMemo(() => cars.find((c) => String(c.id) === String(id)), [cars, id]);
 
@@ -36,6 +40,7 @@ export default function CarDetail() {
 
   const [idx, setIdx] = useState(0);
   const [calcOpen, setCalcOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const touchX = useRef(null);
   useEffect(() => setIdx(0), [id]);
 
@@ -46,6 +51,34 @@ export default function CarDetail() {
   const go = (n) => setIdx((i) => (n + images.length) % images.length);
   const next = () => go(idx + 1);
   const prev = () => go(idx - 1);
+
+  // Vehicle structured data (replaces the copy written at build time)
+  useEffect(() => {
+    if (!car) return;
+    document.getElementById("vehicle-jsonld")?.remove();
+    const el = document.createElement("script");
+    el.id = "vehicle-jsonld";
+    el.type = "application/ld+json";
+    el.textContent = JSON.stringify(vehicleSchema(car));
+    document.head.appendChild(el);
+    return () => el.remove();
+  }, [car]);
+
+  const share = async () => {
+    const url = window.location.origin + window.location.pathname;
+    if (navigator.share) {
+      // Rejects when the visitor closes the share sheet; nothing to do then.
+      navigator.share({ title: name, url }).catch(() => {});
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt(t("share.btn"), url);
+    }
+  };
 
   useEffect(() => {
     if (!images.length) return;
@@ -67,7 +100,7 @@ export default function CarDetail() {
 
   if (!loading && !car) {
     return (
-      <Layout bodyClass="page-car">
+      <Layout bodyClass="page-car" title="Vehicle not found" noindex>
         <main className="vdp container">
           <div style={{ textAlign: "center", padding: "80px 20px" }}>
             <h1 className="vdp-title">Vehicle not found</h1>
@@ -99,6 +132,9 @@ export default function CarDetail() {
   const style = bodyStyle(car);
   const groups = groupFeatures(car);
   const nameParam = encodeURIComponent(name);
+  const smsHref = `sms:+18659247326?&body=${encodeURIComponent(
+    `Hi, is the ${name}${car.stock ? ` (Stock #${car.stock})` : ""} still available?`,
+  )}`;
 
   // Same body style, nearest in price — the natural next click.
   const similar = cars
@@ -121,7 +157,7 @@ export default function CarDetail() {
 
   return (
     <Layout
-      bodyClass="page-car"
+      bodyClass={sold ? "page-car" : "page-car has-vdp-bar"}
       title={name}
       description={car.description || `${name} for sale at US Star Auto Sale in Knoxville, TN.`}
       image={car.img}
@@ -148,10 +184,16 @@ export default function CarDetail() {
             </ul>
           </div>
           {!sold && (
+            <div className="vdp-top-btns">
+            <button className="vdp-save" type="button" onClick={share}>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              {copied ? t("share.copied") : t("share.btn")}
+            </button>
             <button className={`vdp-save${saved ? " is-saved" : ""}`} type="button" aria-pressed={saved} onClick={toggle}>
               <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-4.6-9.2-8.7C.9 8.7 3 5.5 6.4 5.1c1.7-.2 3.4.6 4.3 2 1-1.4 2.7-2.2 4.3-2 3.4.4 5.5 3.6 3.6 7.2C19 16.4 12 21 12 21Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
               {saved ? "Saved" : "Save"}
             </button>
+            </div>
           )}
         </header>
 
@@ -211,7 +253,7 @@ export default function CarDetail() {
               {!sold && (
                 <div className="vdp-primary">
                   <Link to={`/financing?car=${nameParam}`} className="vdp-pbtn vdp-pbtn--red">Get Financed</Link>
-                  <a href="sms:+18659247326" className="vdp-pbtn vdp-pbtn--navy">Text Us</a>
+                  <a href={smsHref} className="vdp-pbtn vdp-pbtn--navy">Text Us</a>
                 </div>
               )}
 
@@ -263,6 +305,7 @@ export default function CarDetail() {
 
         {/* Lower sections */}
         <div className="vdp-sections">
+          {!sold && <VehicleInquiry key={car.id} car={car} name={name} />}
           {car.description && (
             <section className="vdp-block">
               <h2>Overview</h2>
@@ -300,6 +343,14 @@ export default function CarDetail() {
           )}
         </div>
       </main>
+
+      {!sold && (
+        <nav className="vdp-bar" aria-label="Contact about this vehicle">
+          <a href="tel:+18659247326">{t("bar.call")}</a>
+          <a href={smsHref}>{t("bar.text")}</a>
+          <a className="is-main" href="#inquiry">{t("bar.check")}</a>
+        </nav>
+      )}
     </Layout>
   );
 }

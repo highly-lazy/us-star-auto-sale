@@ -4,6 +4,8 @@
 // static site. A frontend-only app cannot truly hide it. If you later add a
 // backend or serverless function, move this there. For now behaviour matches
 // the old site. You can override via a VITE_ env var without code changes.
+import { leadContextLines } from "./leadContext.js";
+
 const BOT_TOKEN =
   import.meta.env.VITE_TG_BOT_TOKEN || "8169526689:AAE44HRYOM_tr0u-kTZu5lQ2jujB7HtwdqA";
 const CHAT_ID = import.meta.env.VITE_TG_CHAT_ID || "6712355661";
@@ -61,6 +63,9 @@ export async function submitFormToTelegram(form, formId, extras = {}) {
       const v = values[key];
       message += `${key}: ${v === "" ? "-" : v}\n`;
     });
+
+  const context = await leadContextLines(values);
+  message += `\n${context.join("\n")}`;
 
   return sendToTelegram(message);
 }

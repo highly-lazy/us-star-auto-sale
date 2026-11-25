@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import { LanguageProvider } from "./lib/i18n.jsx";
+import { captureSource } from "./lib/leadContext.js";
 
 // Global stylesheets (order matters — mirrors the original cascade)
 import "./css/variables.css";
@@ -25,6 +26,9 @@ import "./css/inventory-v2.css";
 import "./css/cardetail.css";
 import "./css/cardetail-v2.css";
 import "./css/nav-sale.css";
+
+// Note which link or site brought this visitor, before any navigation.
+captureSource();
 
 // Site is always dark
 document.documentElement.dataset.theme = "dark";

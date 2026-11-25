@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { submitFormToTelegram } from "../lib/telegram.js";
+import LocationFields from "./LocationFields.jsx";
 import { useLang } from "../lib/i18n.jsx";
 
 // Reference-style lead-capture section: persuasive copy on the left, an inquiry
@@ -53,6 +54,7 @@ export default function LeadForm() {
             <input type="text" name="Last Name" placeholder={t("lead.lastName")} required autoComplete="family-name" />
             <input type="tel" name="Phone" placeholder={t("lead.phone")} required autoComplete="tel" />
             <input type="email" name="Email" placeholder={t("lead.email")} required autoComplete="email" />
+            <LocationFields />
             <input className="full" type="text" name="Vehicle of Interest" placeholder={t("lead.vehicle")} />
             <textarea className="full" name="Message" placeholder={t("lead.message")} rows={3}></textarea>
             {sent ? (
