@@ -13,7 +13,7 @@ import Reviews from "../components/Reviews.jsx";
 import CountUp from "../components/CountUp.jsx";
 import { useCars } from "../lib/useCars.js";
 import { isSold, isDeal, savings } from "../lib/utils.js";
-import { isThanksgivingSeason } from "../lib/season.js";
+import { isChristmasSeason } from "../lib/season.js";
 import { useLang } from "../lib/i18n.jsx";
 import { useReveal } from "../lib/useReveal.js";
 
@@ -32,10 +32,10 @@ export default function Home() {
     [available],
   );
 
-  // Thanksgiving Picks: the four newest arrivals up front, then the biggest
+  // Christmas Picks: the four newest arrivals up front, then the biggest
   // price drops, capped at eight cards.
-  const tgPicks = useMemo(() => {
-    if (!isThanksgivingSeason()) return [];
+  const xmPicks = useMemo(() => {
+    if (!isChristmasSeason()) return [];
     const newest = [...available].sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 4);
     const deals = available
       .filter(isDeal)
@@ -65,31 +65,31 @@ export default function Home() {
         </div>
       </section>
 
-      {tgPicks.length >= 3 && (
-        <section className="tg-picks reveal" aria-labelledby="tg-picks-title">
-          <div className="tg-picks__leaves" aria-hidden="true">
+      {xmPicks.length >= 3 && (
+        <section className="xm-picks reveal" aria-labelledby="xm-picks-title">
+          <div className="xm-picks__flakes" aria-hidden="true">
             {Array.from({ length: 6 }, (_, i) => <span key={i} />)}
           </div>
           <div className="container">
-            <div className="tg-picks__head">
+            <div className="xm-picks__head">
               <div>
-                <span className="tg-picks__eyebrow">
-                  <span aria-hidden="true">🍂</span> {t("tg.picks.eyebrow")}
+                <span className="xm-picks__eyebrow">
+                  <span aria-hidden="true">🎄</span> {t("xm.picks.eyebrow")}
                 </span>
-                <h2 className="tg-picks__title" id="tg-picks-title">{t("tg.picks.title")}</h2>
-                <p className="tg-picks__sub">{t("tg.picks.sub")}</p>
+                <h2 className="xm-picks__title" id="xm-picks-title">{t("xm.picks.title")}</h2>
+                <p className="xm-picks__sub">{t("xm.picks.sub")}</p>
               </div>
-              <Link className="btn btn-primary tg-picks__cta" to="/inventory?status=deals">
-                {t("tg.picks.all")} →
+              <Link className="btn btn-primary xm-picks__cta" to="/inventory?status=deals">
+                {t("xm.picks.all")} →
               </Link>
             </div>
-            <ul className="tg-picks__perks">
-              <li><span aria-hidden="true">🦃</span>{t("tg.perk1")}</li>
-              <li><span aria-hidden="true">🥧</span>{t("tg.perk2")}</li>
-              <li><span aria-hidden="true">🌽</span>{t("tg.perk3")}</li>
+            <ul className="xm-picks__perks">
+              <li><span aria-hidden="true">🎁</span>{t("xm.perk1")}</li>
+              <li><span aria-hidden="true">⭐</span>{t("xm.perk2")}</li>
+              <li><span aria-hidden="true">❄️</span>{t("xm.perk3")}</li>
             </ul>
-            <div className="cards-row tg-picks__row">
-              {tgPicks.map((car) => (
+            <div className="cards-row xm-picks__row">
+              {xmPicks.map((car) => (
                 <CarCardClassic key={car.id} car={car} variant="home" />
               ))}
             </div>

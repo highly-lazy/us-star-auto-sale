@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
 import HeroRatings from "./HeroRatings.jsx";
-import TgCountdown from "./TgCountdown.jsx";
+import XmasCountdown from "./XmasCountdown.jsx";
 import { useLang } from "../lib/i18n.jsx";
-import { isThanksgivingSeason } from "../lib/season.js";
+import { isChristmasSeason } from "../lib/season.js";
 
-// Seasonal skin for the hero: on for November through the Sunday after
-// Thanksgiving, then the regular copy, colours and CTA come back on their own.
-const THANKSGIVING = isThanksgivingSeason();
+// Seasonal skin for the hero: on for December (through New Year's Eve),
+// then the regular copy, colours and CTA come back on their own.
+const CHRISTMAS = isChristmasSeason();
 
 export default function Hero({ count }) {
   const { t } = useLang();
@@ -18,7 +18,7 @@ export default function Hero({ count }) {
   ];
 
   return (
-    <section className={`hero hero--v2${THANKSGIVING ? " hero--thanksgiving" : ""}`}>
+    <section className={`hero hero--v2${CHRISTMAS ? " hero--christmas" : ""}`}>
       {/* One plate: a near-black wide frame whose left third is empty, so the
           headline sits on clean darkness. The image is set in CSS so the
           smaller file can be swapped in on phones. */}
@@ -31,35 +31,35 @@ export default function Hero({ count }) {
       <div className="hero__sweep" aria-hidden="true" />
       <div className="hero__grid" aria-hidden="true" />
       <div className="hero__grain" aria-hidden="true" />
-      {THANKSGIVING && (
-        <div className="hero__leaves" aria-hidden="true">
-          {Array.from({ length: 10 }, (_, i) => <span key={i} />)}
+      {CHRISTMAS && (
+        <div className="hero__snow" aria-hidden="true">
+          {Array.from({ length: 18 }, (_, i) => <span key={i} />)}
         </div>
       )}
 
       <div className="container hero__inner">
         <span className="hero-kicker">
           <span className="hero-kicker__dot" aria-hidden="true" />
-          {t(THANKSGIVING ? "hero.tg.kicker" : "hero.kicker")}
+          {t(CHRISTMAS ? "hero.xm.kicker" : "hero.kicker")}
         </span>
 
         <h1 className="hero-title">
-          {THANKSGIVING
-            ? <>{t("hero.tg.titleA")} <em>{t("hero.tg.titleB")}</em></>
+          {CHRISTMAS
+            ? <>{t("hero.xm.titleA")} <em>{t("hero.xm.titleB")}</em></>
             : <>{t("hero.titleA")} <em>{t("hero.titleB")}</em></>}
         </h1>
 
-        {THANKSGIVING && <TgCountdown />}
+        {CHRISTMAS && <XmasCountdown />}
 
         <p className="hero-subtext">
-          {THANKSGIVING
-            ? t("hero.tg.subtext")
+          {CHRISTMAS
+            ? t("hero.xm.subtext")
             : count ? t("hero.subtext").replace("{n}", count) : t("hero.subtextPlain")}
         </p>
 
         <div className="hero-actions">
-          {THANKSGIVING
-            ? <Link className="btn btn-primary" to="/inventory?status=deals">{t("hero.tg.cta")}</Link>
+          {CHRISTMAS
+            ? <Link className="btn btn-primary" to="/inventory?status=deals">{t("hero.xm.cta")}</Link>
             : <Link className="btn btn-primary" to="/inventory">{t("cta.viewInventory")}</Link>}
           <Link className="btn btn-ghost" to="/financing">{t("cta.preApproved")}</Link>
         </div>
