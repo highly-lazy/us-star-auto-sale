@@ -8718,6 +8718,7 @@
     "color": "Black",
     "interiorColor": "Black",
     "engine": "2.4L 4-Cylinder MultiAir",
+    "horsepower": 180,
     "transmission": "Automatic, 9-Spd",
     "drive": "4WD",
     "doors": 4,
@@ -8733,6 +8734,8 @@
       "Four-Wheel Drive (4WD)",
       "2.4L 4-Cylinder MultiAir",
       "Automatic 9-Speed",
+      "180 Horsepower",
+      "22 City / 30 Hwy MPG",
       "Limited Trim"
     ],
     "img": "assets/cars/jcompass.jpg",
@@ -8759,7 +8762,7 @@
       "assets/cars/jcompass19.jpg",
       "assets/cars/jcompass20.jpg"
     ],
-    "description": "2018 Jeep Compass Limited Sport Utility 4D in Black with Black interior and 129,197 miles. Powered by a 2.4L MultiAir 4-cylinder engine with a 9-speed automatic transmission and four-wheel drive. Excellent condition. Curb weight 3,327 lbs.",
+    "description": "2018 Jeep Compass Limited Sport Utility 4D in Black with Black interior and 129,197 miles. Powered by a 2.4L MultiAir 4-cylinder engine producing 180 HP with a 9-speed automatic transmission and four-wheel drive. Excellent condition. Rated 22 city / 30 highway MPG. Curb weight 3,327 lbs.",
     "fuel": "Gasoline",
     "status": "available",
     "condition": "used"
